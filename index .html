@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0d17" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="ميزانيتي" />
+<meta name="description" content="ميزانيتي — رصيدك والتزاماتك وأهداف التحويش في تطبيق واحد" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230b0d17'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23ffd166' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%232ee6a8'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230b0d17'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23ffd166' stroke-width='16'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%232ee6a8'/%3E%3C/svg%3E" />
+<title>ميزانيتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d17; --bg2:#11142a; --card:#161a33; --card2:#1c2142; --line:#262c52;
+  --ink:#f4f5ff; --mut:#a7abd0; --dim:#767cb0;
+  --lime:#2ee6a8; --cyan:#38d6f5; --violet:#9b7bff; --pink:#ff6fae; --amber:#ffd166; --coral:#ff7a66; --red:#ff5d73;
+  --accent:var(--amber);
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(700px 420px at 85% -80px, rgba(155,123,255,.28), transparent 60%),
+    radial-gradient(640px 420px at 5% 0%, rgba(56,214,245,.16), transparent 60%),
+    radial-gradient(800px 600px at 50% 115%, rgba(255,111,174,.12), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  min-height:100vh;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px}
+.num{font-family:"Rubik","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 8px}
+
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.greet{font-size:15px;color:var(--mut);margin:0}
+.phrase{font-size:clamp(20px,5.4vw,28px);font-weight:700;line-height:1.35;margin:2px 0 0}
+.phrase b{color:var(--accent)}
+.period-chip{flex:none;display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink)}
+.period-chip .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.date-line{color:var(--dim);font-size:13px;margin-top:4px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 20px 18px;
+  background:linear-gradient(140deg,#1d2450 0%,#171b3a 55%,#241a4a 100%);
+  border:1px solid var(--line)}
+.hero::after{content:"";position:absolute;inset-inline-start:-80px;top:-90px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,209,102,.22),transparent 65%)}
+.hero .lbl{color:var(--mut);font-size:14px;font-weight:600}
+.hero .bal{font-size:clamp(40px,11vw,56px);font-weight:800;line-height:1.15;margin:2px 0 0}
+.hero .bal small{font-size:17px;font-weight:600;color:var(--mut)}
+.hero .after{margin-top:8px;font-size:14.5px;color:var(--ink)}
+.hero .after b{color:var(--lime)}
+.breakdown{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px;position:relative;z-index:1}
+@media(min-width:560px){.breakdown{grid-template-columns:repeat(4,1fr)}}
+.bd{background:rgba(11,13,23,.45);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:11px 13px}
+.bd .k{font-size:12.5px;color:var(--mut)}
+.bd .v{font-size:17px;font-weight:700;margin-top:2px}
+.v.plus{color:var(--lime)} .v.minus{color:var(--coral)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 13px}
+.stat .k{font-size:12.5px;color:var(--mut)}
+.stat .v{font-size:19px;font-weight:800;margin-top:3px}
+.stat .s{font-size:12px;color:var(--dim);margin-top:2px}
+
+section{margin-top:26px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sec-head h2{font-size:19px;margin:0;font-weight:700}
+.sec-head .hint{font-size:12.5px;color:var(--dim)}
+.add-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#14101f;font-weight:700;
+  padding:9px 16px;border-radius:999px;font-size:14px;min-height:40px}
+.add-btn:active{transform:scale(.97)}
+
+/* obligation / tx rows */
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:13px 14px}
+.row.paid{opacity:.72}
+.row .main{flex:1;min-width:0}
+.row .name{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.row .amt{font-weight:800;font-size:17px;white-space:nowrap}
+.row .amt small{font-size:11.5px;color:var(--mut);font-weight:600}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.chip.tabby{background:rgba(46,230,168,.16);color:var(--lime)}
+.chip.tamara{background:rgba(255,111,174,.16);color:var(--pink)}
+.chip.monthly{background:rgba(56,214,245,.15);color:var(--cyan)}
+.chip.sub{background:rgba(255,209,102,.15);color:var(--amber)}
+.chip.other{background:rgba(155,123,255,.18);color:var(--violet)}
+.due-soon{color:var(--amber);font-weight:700}
+.due-over{color:var(--red);font-weight:700}
+.row-actions{display:flex;gap:6px;flex:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:var(--mut)}
+.icon-btn:active{transform:scale(.94)}
+.pay-btn{flex:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;min-height:42px;
+  background:rgba(46,230,168,.14);color:var(--lime);border:1.5px solid rgba(46,230,168,.5)}
+.pay-btn.done{background:var(--lime);color:#06231a;border-color:var(--lime)}
+.pay-btn:active{transform:scale(.96)}
+.renew-btn{font-size:12.5px;color:var(--cyan);font-weight:700;padding:6px 4px;min-height:36px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r);padding:26px 16px;text-align:center;color:var(--mut);font-size:14.5px}
+@media(max-width:560px){
+  .row{flex-wrap:wrap}
+  .row .main{flex:1 1 150px}
+  .pay-btn{order:5;flex:1 1 100%}
+}
+
+/* brand logos */
+.logo{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Rubik",sans-serif;font-weight:800;font-size:17px;position:relative;overflow:hidden}
+.logo.sm{width:24px;height:24px;font-size:11px;border:2px solid var(--bg2)}
+.logo.noon{background:#feee00;color:#111;font-size:12px;letter-spacing:-.3px}
+.logo.sm.noon{font-size:7.5px}
+.logo.jarir{background:#e1251b;color:#fff}
+.logo.shein{background:#000;color:#fff;border:1px solid #333}
+.logo.youtube{background:#ff0033;color:#fff}
+.logo.netflix{background:#141414;color:#e50914;font-size:22px}
+.logo.sm.netflix{font-size:13px}
+.logo.tabby{background:#3eebc3;color:#0a2e25;font-size:13px}
+.logo.sm.tabby{font-size:8px}
+.logo.tamara{background:linear-gradient(135deg,#f6c453,#e88ca0);color:#3a1c00;font-size:13px}
+.logo.sm.tamara{font-size:8px}
+.logo.mobile{background:linear-gradient(135deg,#38d6f5,#3b6cff);color:#fff}
+.logo.car{background:linear-gradient(135deg,#9b7bff,#ff6fae);color:#fff}
+.logo.salary{background:linear-gradient(135deg,#2ee6a8,#17a97c);color:#04241a}
+.logo.food{background:linear-gradient(135deg,#ffd166,#ff7a66);color:#3a1c00}
+.logo.home{background:linear-gradient(135deg,#38d6f5,#2ee6a8);color:#06231a}
+.logo.other{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.logo .chk{position:absolute;bottom:-1px;inset-inline-end:-1px;width:16px;height:16px;border-radius:50%;
+  background:var(--lime);color:#04241a;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+
+/* calendar */
+.cal-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 14px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cal-title{font-weight:800;font-size:16.5px;text-align:center}
+.cal-title small{display:block;font-weight:600;color:var(--mut);font-size:12.5px;margin-top:1px}
+.nav-btn{width:42px;height:42px;border-radius:13px;background:var(--card2);border:1px solid var(--line);font-size:17px;color:var(--ink)}
+.today-btn{font-size:13px;font-weight:700;color:var(--cyan);padding:8px 10px;min-height:40px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cal-wd{text-align:center;font-size:11.5px;color:var(--dim);font-weight:700;padding:2px 0 6px}
+.cal-day{min-height:62px;border-radius:14px;background:var(--bg2);border:1px solid transparent;padding:6px 5px 5px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;width:100%}
+.cal-day .dnum{font-family:"Rubik",sans-serif;font-weight:700;font-size:14px;color:var(--mut)}
+.cal-day.today{border-color:var(--accent)}
+.cal-day.today .dnum{color:var(--accent)}
+.cal-day.selected{background:var(--card2);border-color:var(--violet)}
+.cal-day.has .dnum{color:var(--ink)}
+.cal-day .start-tag{font-size:9.5px;font-weight:800;color:var(--lime)}
+.stack{display:flex;justify-content:center;direction:ltr}
+.stack .logo.sm{margin-inline-start:-8px}
+.stack .logo.sm:first-child{margin-inline-start:0}
+.stack .more{width:24px;height:24px;border-radius:50%;background:var(--card2);border:2px solid var(--bg2);
+  font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-inline-start:-8px;color:var(--amber)}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.cal-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.undated{margin-top:12px;background:var(--bg2);border:1px dashed var(--line);border-radius:16px;padding:12px 14px}
+.undated .t{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:8px}
+.undated .items{display:flex;flex-wrap:wrap;gap:8px}
+.undated .it{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;min-height:38px}
+.day-detail{margin-top:12px}
+.day-detail h3{font-size:15px;margin:0 0 10px}
+
+/* goals */
+.goal{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.goal-top{display:flex;align-items:center;gap:12px}
+.goal .gname{font-weight:800;font-size:17px;flex:1}
+.goal .gamt{font-size:14px;color:var(--mut)}
+.goal .gamt b{color:var(--ink);font-size:17px}
+.bar{height:14px;border-radius:999px;background:var(--bg2);overflow:hidden;margin:14px 0 8px}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--lime),var(--amber));
+  transition:width .6s ease;min-width:6px}
+.goal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.goal .pct{font-weight:800;color:var(--lime)}
+.goal .left{color:var(--mut);font-size:13px}
+.goal-actions{display:flex;gap:8px}
+.mini-btn{border-radius:999px;padding:9px 15px;font-weight:700;font-size:13.5px;min-height:40px;
+  background:rgba(46,230,168,.14);color:var(--lime);border:1.5px solid rgba(46,230,168,.45)}
+.mini-btn.ghost{background:var(--card2);color:var(--mut);border-color:var(--line)}
+
+/* transactions */
+.tx-amt.plus{color:var(--lime)} .tx-amt.minus{color:var(--coral)}
+.tx-note{font-size:12px;color:var(--dim)}
+
+/* install / export */
+.install{background:linear-gradient(140deg,#1c2142,#241a4a);border:1px solid var(--line);border-radius:24px;padding:18px}
+.install h3{margin:0 0 6px;font-size:16.5px}
+.install p{margin:0;color:var(--mut);font-size:14px;line-height:1.8}
+.install .btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;min-height:44px}
+.btn.primary{background:var(--amber);color:#241a00}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:rgba(255,93,115,.12);color:var(--red);border:1px solid rgba(255,93,115,.4)}
+.btn:active{transform:scale(.97)}
+
+/* bottom nav */
+.bottom-nav{position:fixed;bottom:0;inset-inline:0;z-index:40;
+  background:rgba(13,15,29,.88);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+.bottom-nav .inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:14px;
+  color:var(--dim);font-size:11.5px;font-weight:700;min-height:52px}
+.nav-item svg{width:22px;height:22px}
+.nav-item.active{color:var(--accent);background:rgba(255,255,255,.05)}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}.bar>i{transition:none}}
+
+/* modal sheet */
+.overlay{position:fixed;inset:0;background:rgba(4,5,12,.7);backdrop-filter:blur(4px);z-index:60;
+  display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;
+  width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+@media(min-width:640px){.overlay{align-items:center}.sheet{border-radius:26px;border-bottom:1px solid var(--line)}}
+.sheet h3{margin:0 0 16px;font-size:18px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.field input,.field select{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:12px 14px;font-size:16px;min-height:50px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field input[type="date"]{color-scheme:dark}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{border-radius:14px;padding:12px;font-weight:700;background:var(--card);border:1.5px solid var(--line);color:var(--mut);min-height:50px}
+.seg button.on{border-color:var(--accent);color:var(--ink);background:var(--card2)}
+.sheet-btns{display:flex;gap:9px;margin-top:18px}
+.sheet-btns .btn{flex:1}
+.toast{position:fixed;bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));inset-inline:0;
+  display:flex;justify-content:center;z-index:80;pointer-events:none}
+.toast span{background:var(--lime);color:#04241a;font-weight:800;font-size:14px;padding:11px 20px;border-radius:999px;
+  opacity:0;transform:translateY(8px);transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.toast.show span{opacity:1;transform:none}
+.foot-note{text-align:center;color:var(--dim);font-size:12.5px;margin:26px 0 6px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="greet" id="greet">أهلًا ليلى</p>
+      <h1 class="phrase" id="phrase"></h1>
+      <div class="date-line" id="dateLine"></div>
+    </div>
+    <span class="period-chip"><span class="dot"></span><span id="periodName"></span></span>
+  </header>
+
+  <!-- ===== الرئيسية ===== -->
+  <main class="view active" id="view-home">
+    <div class="hero">
+      <div class="lbl">المتبقي في حسابك الآن</div>
+      <div class="bal num" id="heroBal">—</div>
+      <div class="after" id="heroAfter"></div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">التزامات قادمة</div><div class="v num" id="stUpcoming">—</div><div class="s" id="stUpcomingSub"></div></div>
+      <div class="stat"><div class="k">أقرب دفعة</div><div class="v num" id="stNext">—</div><div class="s" id="stNextSub"></div></div>
+      <div class="stat"><div class="k">هدف اللكزس</div><div class="v num" id="stGoal">—</div><div class="s" id="stGoalSub"></div></div>
+    </div>
+
+    <section>
+      <div class="sec-head"><h2>أقرب الالتزامات</h2><button class="today-btn" data-goto="obligations">عرض الكل ←</button></div>
+      <div class="list" id="homeObligations"></div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>هدف التحويش</h2><button class="today-btn" data-goto="goals">الأهداف ←</button></div>
+      <div id="homeGoal"></div>
+    </section>
+
+    <section class="install">
+      <h3>خليها تطبيق على شاشة جوالك</h3>
+      <p>صدّري نسخة مستقلة بملف واحد، افتحيها في سفاري، ثم زر المشاركة ← «إضافة إلى الشاشة الرئيسية». بتفتح مباشرة كتطبيق بدون أي برنامج، وبياناتها تنحفظ على جهازك.</p>
+      <div class="btns">
+        <button class="btn primary" id="exportAppBtn">تصدير التطبيق (ملف واحد)</button>
+        <button class="btn ghost" id="exportJsonBtn">نسخة احتياطية JSON</button>
+        <button class="btn ghost" id="importJsonBtn">استيراد نسخة</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </section>
+    <p class="foot-note">بياناتك تنحفظ محليًا في متصفح هذا الجهاز فقط.<br>خذي نسخة احتياطية بين فترة وفترة عشان ما تضيع.</p>
+  </main>
+
+  <!-- ===== التقويم ===== -->
+  <main class="view" id="view-calendar">
+    <section style="margin-top:4px">
+      <div class="sec-head"><h2>تقويم دورة الراتب</h2><span class="hint">الدورة من 25 إلى 24</span></div>
+      <div class="cal-card">
+        <div class="cal-nav">
+          <button class="nav-btn" id="calPrev" aria-label="الدورة السابقة">›</button>
+          <div class="cal-title" id="calTitle"></div>
+          <button class="nav-btn" id="calNext" aria-label="الدورة التالية">‹</button>
+        </div>
+        <div style="text-align:center"><button class="today-btn" id="calToday">الدورة الحالية</button></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i style="background:var(--lime)"></i>علامة خضراء = مدفوع</span>
+          <span><i style="background:var(--accent)"></i>إطار = اليوم</span>
+          <span>الشعارات المتكدسة = أكثر من دفعة بنفس اليوم</span>
+        </div>
+        <div id="calUndated"></div>
+        <div class="day-detail" id="dayDetail"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== الالتزامات ===== -->
+  <main class="view" id="view-obligations">
+    <section style="margin-top:4px">
+      <div class="sec-head"><h2>الالتزامات</h2><button class="add-btn" id="addOblBtn">+ إضافة</button></div>
+      <div class="list" id="oblList"></div>
+      <p class="foot-note">لما تعلّمين بند «تم الدفع» ينقص مبلغه من المتبقي فورًا وينسجل في العمليات.</p>
+    </section>
+  </main>
+
+  <!-- ===== الأهداف ===== -->
+  <main class="view" id="view-goals">
+    <section style="margin-top:4px">
+      <div class="sec-head"><h2>أهداف التحويش</h2><button class="add-btn" id="addGoalBtn">+ هدف جديد</button></div>
+      <div class="list" id="goalList" style="gap:14px"></div>
+      <p class="foot-note">الأهداف منفصلة عن رصيد الحساب — ما تنقص من المتبقي.</p>
+    </section>
+  </main>
+
+  <!-- ===== العمليات ===== -->
+  <main class="view" id="view-transactions">
+    <section style="margin-top:4px">
+      <div class="sec-head"><h2>سجل العمليات</h2><button class="add-btn" id="addTxBtn">+ عملية</button></div>
+      <div class="list" id="txList"></div>
+      <div style="text-align:center;margin-top:22px">
+        <button class="btn danger" id="resetBtn">إعادة البيانات للبداية</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="التنقل">
+  <div class="inner">
+    <button class="nav-item active" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>الرئيسية</button>
+    <button class="nav-item" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>التقويم</button>
+    <button class="nav-item" data-view="obligations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>الالتزامات</button>
+    <button class="nav-item" data-view="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>الأهداف</button>
+    <button class="nav-item" data-view="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 17l-3-3M7 17l3-3M17 20V7M17 7l-3 3M17 7l3 3"/></svg>العمليات</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span></span></div>
+
+<script id="appScript">
+(function(){
+"use strict";
+var LS_KEY = "myznyty-v1";
+var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var BRANDS = {
+  noon:{label:"Noon — نون", mark:"noon"},
+  jarir:{label:"Jarir — جرير", mark:"ج"},
+  shein:{label:"SHEIN — شي إن", mark:"S"},
+  youtube:{label:"YouTube", mark:"▶"},
+  netflix:{label:"Netflix", mark:"N"},
+  tabby:{label:"تابي", mark:"tabby"},
+  tamara:{label:"تمارا", mark:"تمارا"},
+  mobile:{label:"جوال / اتصالات", mark:"☎"},
+  car:{label:"سيارة", mark:"🚗"},
+  salary:{label:"راتب / دخل", mark:"﷼"},
+  food:{label:"أكل ومطاعم", mark:"🍕"},
+  home:{label:"بيت وخدمات", mark:"⌂"},
+  other:{label:"أخرى", mark:"•"}
+};
+var PROVIDERS = {tabby:"تابي", tamara:"تمارا", monthly:"شهريًا", subscription:"اشتراك", other:"التزام"};
+
+function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function seed(){
+  return {
+    opening: 131.62,
+    obligations: [
+      {id:"obl-youtube", name:"YouTube", amount:32, due:"2026-12-30", brand:"youtube", provider:"subscription", monthly:true, paid:false, paidTxId:null},
+      {id:"obl-mobile", name:"فواتير الجوال", amount:600, due:"", brand:"mobile", provider:"monthly", monthly:true, paid:false, paidTxId:null},
+      {id:"obl-carwash", name:"غسيل السيارة", amount:50, due:"", brand:"car", provider:"monthly", monthly:true, paid:false, paidTxId:null},
+      {id:"obl-noon", name:"Noon", amount:156.43, due:"2027-01-29", brand:"noon", provider:"tabby", monthly:false, paid:false, paidTxId:null, note:"الدفعة الرابعة"},
+      {id:"obl-jarir", name:"Jarir Bookstore", amount:289, due:"2027-02-01", brand:"jarir", provider:"tabby", monthly:false, paid:false, paidTxId:null, note:"الدفعة 7 من 24"},
+      {id:"obl-shein", name:"SHEIN", amount:145.49, due:"2027-02-07", brand:"shein", provider:"tamara", monthly:false, paid:false, paidTxId:null, note:"الدفعة 7 من 12"}
+    ],
+    goals: [
+      {id:"goal-lexus", name:"لكزس — الدفعة الأولى", saved:1000, target:50000, brand:"car"}
+    ],
+    transactions: [
+      {id:"tx-opening", name:"رصيد قبل الراتب", amount:131.62, type:"in", date:"2026-12-27", brand:"other"},
+      {id:"tx-salary", name:"إيداع راتب", amount:4863, type:"in", date:"2026-12-27", brand:"salary"},
+      {id:"tx-shein", name:"شي إن — سداد دفعة", amount:145.49, type:"out", date:"2026-12-27", brand:"shein"},
+      {id:"tx-inst1", name:"سداد أقساط (مفصّلة في الالتزامات)", amount:912.44, type:"out", date:"2026-12-27", brand:"tabby"},
+      {id:"tx-transfer", name:"حوالة واردة", amount:2500, type:"in", date:"2026-12-27", brand:"salary", note:"اشتراك الإنجليزي مدفوع مقدمًا — الشهر الجاي ما فيه دفعة"},
+      {id:"tx-inst2", name:"سداد أقساط (مفصّلة في الالتزامات)", amount:1401, type:"out", date:"2026-12-27", brand:"tamara"},
+      {id:"tx-pizza", name:"بيتزا", amount:61.85, type:"out", date:"2026-12-27", brand:"food"},
+      {id:"tx-ironing", name:"كوي ملابس الشهر", amount:260, type:"out", date:"2026-12-27", brand:"home"},
+      {id:"tx-fees", name:"رسوم تحويل وضريبة", amount:0.58, type:"out", date:"2026-12-27", brand:"other"},
+      {id:"tx-netflix", name:"Netflix", amount:40.91, type:"out", date:"2026-12-28", brand:"netflix"}
+    ]
+  };
+}
+var state;
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  if(raw){ state = JSON.parse(raw); }
+  else if(window.__SEED__){ state = window.__SEED__; }
+  else { state = seed(); }
+}catch(e){ state = window.__SEED__ || seed(); }
+if(!state || !state.obligations || !state.transactions || !state.goals){ state = seed(); }
+
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmt(n, dec){
+  var d = (dec==null) ? (Math.round(n*100)%100===0 ? 0 : 2) : dec;
+  return Number(n).toLocaleString("en-US",{minimumFractionDigits:d, maximumFractionDigits:d});
+}
+function money(n, dec){ return fmt(n,dec) + ' <small>ريال</small>'; }
+function parseDate(s){ if(!s) return null; var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function toKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtDate(s){ var d=parseDate(s); if(!d) return "بدون يوم محدد"; return d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear(); }
+function riyadhNow(){
+  try{
+    var parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false}).formatToParts(new Date());
+    var o={}; parts.forEach(function(p){o[p.type]=p.value;});
+    return {date:new Date(+o.year,+o.month-1,+o.day), hour:(+o.hour)%24};
+  }catch(e){ var n=new Date(); return {date:new Date(n.getFullYear(),n.getMonth(),n.getDate()), hour:n.getHours()}; }
+}
+var today = riyadhNow().date;
+function daysUntil(s){ var d=parseDate(s); if(!d) return null; return Math.round((d-today)/86400000); }
+function relDays(s){
+  var n=daysUntil(s); if(n==null) return "شهريًا — عدّلي اليوم من التعديل";
+  if(n===0) return '<span class="due-soon">اليوم</span>';
+  if(n===1) return '<span class="due-soon">بكرة</span>';
+  if(n>1) return "بعد " + n + " يوم";
+  return '<span class="due-over">متأخر ' + Math.abs(n) + ' يوم</span>';
+}
+function logoHtml(brand, small, paid){
+  var b = BRANDS[brand] || BRANDS.other;
+  return '<span class="logo '+(small?"sm ":"")+esc(brand||"other")+'" aria-hidden="true">'+esc(b.mark)+
+    (paid && !small ? '<span class="chk">✓</span>' : '') + '</span>';
+}
+function toast(msg){
+  var t=$("toast"); t.querySelector("span").textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2600);
+}
+
+/* ---------- periods & phrases ---------- */
+var PERIODS=[
+  {from:5,to:10,name:"صباح",greet:"صباح الخير ليلى ☀️",accent:"#ffd166",phrases:[
+    "يوم جديد، و<b>رصيدك تحت عينك</b> من أوله",
+    "صباح <b>الترتيب</b> — كل ريال له مكانه",
+    "ابدئي يومك وانتِ عارفة <b>وش لك ووش عليك</b>"]},
+  {from:10,to:12,name:"ضحى",greet:"ضحى مبارك ليلى 🌤️",accent:"#38d6f5",phrases:[
+    "خطوة صغيرة اليوم، <b>لكزس أقرب</b> بكرة",
+    "الضحى وقت <b>الإنجاز الهادي</b>",
+    "كل دفعة في وقتها <b>راحة بال</b>"]},
+  {from:12,to:15,name:"ظهر",greet:"ظهرك سعيد ليلى 🌞",accent:"#ff7a66",phrases:[
+    "نص اليوم راح، و<b>ميزانيتك ثابتة</b>",
+    "خذي نفس — <b>أنتِ ماسكة زمامها</b>",
+    "الوعي بالمصروف <b>نصف التحويش</b>"]},
+  {from:15,to:18,name:"عصر",greet:"عصر النور ليلى 🌇",accent:"#ff6fae",phrases:[
+    "عصر هادي و<b>حساب مرتب</b>",
+    "راجعي أقرب دفعة و<b>نامي مرتاحة</b>",
+    "كل ريال يتحوش <b>يقرب الحلم</b>"]},
+  {from:18,to:20,name:"مغرب",greet:"مساء الورد ليلى 🌆",accent:"#9b7bff",phrases:[
+    "مساء <b>الرضا</b> — يومك المالي تحت السيطرة",
+    "قبل ما يخلص اليوم، <b>نظرة سريعة</b> تكفي",
+    "الغروب جميل، و<b>رصيدك أجمل وهو مرتب</b>"]},
+  {from:20,to:29,name:"ليل",greet:"ليلة هادية ليلى 🌙",accent:"#2ee6a8",phrases:[
+    "ليلة هادية و<b>بال مرتاح</b> من الحسابات",
+    "بكرة يوم جديد، و<b>خطتك جاهزة</b>",
+    "نامي وانتِ عارفة <b>كل دفعة متى تجي</b>"]}
+];
+function renderPeriod(){
+  var rn = riyadhNow(); today = rn.date;
+  var h = rn.hour < 5 ? rn.hour + 24 : rn.hour;
+  var p = PERIODS.filter(function(x){return h>=x.from && h<x.to;})[0] || PERIODS[5];
+  var dayOfYear = Math.floor((today - new Date(today.getFullYear(),0,0))/86400000);
+  document.documentElement.style.setProperty("--accent", p.accent);
+  $("greet").textContent = p.greet;
+  $("phrase").innerHTML = p.phrases[dayOfYear % p.phrases.length];
+  $("periodName").textContent = p.name + " · الرياض";
+  $("dateLine").textContent = WEEKDAYS[today.getDay()] + " " + today.getDate() + " " + MONTHS[today.getMonth()] + " " + today.getFullYear();
+}
+
+/* ---------- calculations ---------- */
+function balance(){
+  return state.transactions.reduce(function(s,t){ return s + (t.type==="in" ? +t.amount : -t.amount); },0);
+}
+function cycleRange(offset){
+  var start;
+  if(today.getDate() >= 25) start = new Date(today.getFullYear(), today.getMonth(), 25);
+  else start = new Date(today.getFullYear(), today.getMonth()-1, 25);
+  start = new Date(start.getFullYear(), start.getMonth() + (offset||0), 25);
+  var end = new Date(start.getFullYear(), start.getMonth()+1, 24);
+  return {start:start, end:end};
+}
+function sortedObligations(){
+  var endKey = toKey(cycleRange(0).end);
+  return state.obligations.slice().sort(function(a,b){
+    if(a.paid !== b.paid) return a.paid ? 1 : -1;
+    var ka = a.due || endKey, kb = b.due || endKey;
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+}
+function unpaid(){ return state.obligations.filter(function(o){return !o.paid;}); }
+
+/* ---------- render: home ---------- */
+function obligationRow(o, compact){
+  var sub = o.due ? fmtDate(o.due) + " · " + relDays(o.due) : relDays("");
+  if(o.note) sub += " · " + esc(o.note);
+  return '<div class="row'+(o.paid?" paid":"")+'" data-obl="'+o.id+'">' +
+    logoHtml(o.brand,false,o.paid) +
+    '<div class="main"><div class="name">'+esc(o.name)+
+      '<span class="chip '+esc(o.provider)+'">'+esc(PROVIDERS[o.provider]||"التزام")+'</span></div>' +
+      '<div class="sub">'+sub+'</div>' +
+      (o.paid && o.monthly ? '<button class="renew-btn" data-act="renew" data-id="'+o.id+'">تجديد للشهر الجاي ↻</button>' : '') +
+    '</div>' +
+    '<div style="text-align:left"><div class="amt num">'+money(o.amount)+'</div>' +
+    (compact ? '' : '<div class="row-actions" style="justify-content:flex-end;margin-top:6px">'+
+      '<button class="icon-btn" data-act="edit-obl" data-id="'+o.id+'" aria-label="تعديل">✎</button>'+
+      '<button class="icon-btn" data-act="del-obl" data-id="'+o.id+'" aria-label="حذف">🗑</button></div>') +
+    '</div>' +
+    '<button class="pay-btn'+(o.paid?" done":"")+'" data-act="pay" data-id="'+o.id+'">'+(o.paid?"مدفوع ✓":"تم الدفع")+'</button>' +
+  '</div>';
+}
+function goalCard(g, compact){
+  var pct = g.target>0 ? Math.min(100, g.saved/g.target*100) : 0;
+  var left = Math.max(0, g.target - g.saved);
+  return '<div class="goal"><div class="goal-top">'+logoHtml(g.brand||"car")+
+    '<div class="gname">'+esc(g.name)+'</div>'+
+    '<div class="gamt num"><b>'+fmt(g.saved)+'</b> / '+fmt(g.target)+' ريال</div></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="goal-foot"><span><span class="pct num">'+fmt(pct, pct%1?1:0)+'%</span> '+
+    '<span class="left">· باقي '+fmt(left)+' ريال'+(left>0 && g.saved>0 ? '' : '')+'</span></span>'+
+    (compact ? '<button class="mini-btn" data-act="contribute" data-id="'+g.id+'">+ أضيفي تحويش</button>' :
+      '<span class="goal-actions"><button class="mini-btn" data-act="contribute" data-id="'+g.id+'">+ تحويش</button>'+
+      '<button class="mini-btn ghost" data-act="edit-goal" data-id="'+g.id+'">تعديل</button>'+
+      '<button class="mini-btn ghost" data-act="del-goal" data-id="'+g.id+'">حذف</button></span>')+
+    '</div></div>';
+}
+function renderHome(){
+  var bal = balance();
+  var salaryTx = state.transactions.filter(function(t){return t.id==="tx-salary";})[0];
+  var transferTx = state.transactions.filter(function(t){return t.id==="tx-transfer";})[0];
+  var openingTx = state.transactions.filter(function(t){return t.id==="tx-opening";})[0];
+  var totalOut = state.transactions.filter(function(t){return t.type==="out";}).reduce(function(s,t){return s+ +t.amount;},0);
+  var totalIn = state.transactions.filter(function(t){return t.type==="in";}).reduce(function(s,t){return s+ +t.amount;},0);
+  $("heroBal").innerHTML = fmt(bal,2) + ' <small>ريال</small>';
+  var cyc = cycleRange(0), endKey = toKey(cyc.end);
+  var beforeSalary = unpaid().filter(function(o){ return !o.due || o.due <= endKey; })
+                             .reduce(function(s,o){return s+ +o.amount;},0);
+  $("heroAfter").innerHTML = "بعد التزامات قبل الراتب الجاي ("+fmt(beforeSalary)+" ريال) يبقى لك <b class='num'>"+fmt(bal-beforeSalary,2)+" ريال</b>";
+  var bd = [];
+  if(openingTx) bd.push(["قبل الراتب", "+"+fmt(openingTx.amount,2), "plus"]);
+  if(salaryTx) bd.push(["الراتب · 27 ديسمبر", "+"+fmt(salaryTx.amount), "plus"]);
+  if(transferTx) bd.push(["حوالة واردة", "+"+fmt(transferTx.amount), "plus"]);
+  bd.push(["إجمالي المصروفات", "−"+fmt(totalOut,2), "minus"]);
+  if(bd.length<4) bd.push(["إجمالي الدخل", "+"+fmt(totalIn,2), "plus"]);
+  $("breakdown").innerHTML = bd.map(function(x){
+    return '<div class="bd"><div class="k">'+x[0]+'</div><div class="v num '+x[2]+'">'+x[1]+'</div></div>';
+  }).join("");
+
+  var up = unpaid(), upSum = up.reduce(function(s,o){return s+ +o.amount;},0);
+  $("stUpcoming").innerHTML = fmt(upSum);
+  $("stUpcomingSub").textContent = up.length + " بنود ما اندفعت بعد · ريال";
+  var next = sortedObligations().filter(function(o){return !o.paid;})[0];
+  if(next){
+    $("stNext").innerHTML = fmt(next.amount);
+    $("stNextSub").innerHTML = esc(next.name) + " · " + (next.due ? fmtDate(next.due) : "شهريًا");
+  } else { $("stNext").textContent="—"; $("stNextSub").textContent="لا دفعات قادمة 🎉"; }
+  var g = state.goals[0];
+  if(g){
+    $("stGoal").innerHTML = fmt(g.saved);
+    $("stGoalSub").textContent = "من " + fmt(g.target) + " ريال · " + fmt(Math.min(100,g.saved/g.target*100),1) + "%";
+    $("homeGoal").innerHTML = goalCard(g, true);
+  } else { $("stGoal").textContent="—"; $("stGoalSub").textContent=""; $("homeGoal").innerHTML='<div class="empty">لا أهداف بعد</div>'; }
+
+  var top3 = sortedObligations().filter(function(o){return !o.paid;}).slice(0,3);
+  $("homeObligations").innerHTML = top3.length ? top3.map(function(o){return obligationRow(o,true);}).join("")
+    : '<div class="empty">كل الالتزامات مدفوعة 🎉</div>';
+}
+
+/* ---------- render: calendar ---------- */
+var calOffset = 0, selectedDay = toKey(today);
+function renderCalendar(){
+  var cyc = cycleRange(calOffset);
+  $("calTitle").innerHTML = "دورة " + cyc.start.getDate() + " " + MONTHS[cyc.start.getMonth()] +
+    " — " + cyc.end.getDate() + " " + MONTHS[cyc.end.getMonth()] + " " + cyc.end.getFullYear() +
+    "<small>من يوم الراتب 25 إلى 24 الشهر اللي بعده</small>";
+  var byDay = {};
+  state.obligations.forEach(function(o){ if(o.due){ (byDay[o.due]=byDay[o.due]||[]).push(o); } });
+  var html = WEEKDAYS.map(function(w){return '<div class="cal-wd">'+w.replace("ال","")+'</div>';}).join("");
+  var lead = cyc.start.getDay();
+  for(var i=0;i<lead;i++) html += '<div></div>';
+  var d = new Date(cyc.start);
+  while(d <= cyc.end){
+    var key = toKey(d), items = byDay[key] || [];
+    var stack = "";
+    if(items.length){
+      stack = '<span class="stack">' + items.slice(0,3).map(function(o){
+        return '<span style="position:relative;display:inline-flex">'+logoHtml(o.brand,true)+
+          (o.paid?'<span style="position:absolute;bottom:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:var(--lime);color:#04241a;font-size:8.5px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bg2);z-index:2">✓</span>':'')+
+          '</span>';
+      }).join("") + (items.length>3 ? '<span class="more">+'+(items.length-3)+'</span>' : '') + '</span>';
+    }
+    html += '<button class="cal-day'+(key===toKey(today)?" today":"")+(key===selectedDay?" selected":"")+(items.length?" has":"")+'" data-day="'+key+'" aria-label="'+fmtDate(key)+'">' +
+      '<span class="dnum">'+d.getDate()+'</span>' +
+      (d.getDate()===25 ? '<span class="start-tag">بداية الدورة</span>' : '') + stack + '</button>';
+    d.setDate(d.getDate()+1);
+  }
+  $("calGrid").innerHTML = html;
+
+  var undated = state.obligations.filter(function(o){return !o.due;});
+  $("calUndated").innerHTML = undated.length ?
+    '<div class="undated"><div class="t">شهريًا بدون يوم محدد — اضغطي عليها لتحديد اليوم</div><div class="items">' +
+    undated.map(function(o){
+      return '<button class="it" data-act="edit-obl" data-id="'+o.id+'">'+logoHtml(o.brand,true,o.paid)+esc(o.name)+' · <span class="num">'+fmt(o.amount)+'</span>'+(o.paid?' <span style="color:var(--lime)">✓ مدفوع</span>':'')+'</button>';
+    }).join("") + '</div></div>' : "";
+
+  var selItems = byDay[selectedDay] || [];
+  var selDate = parseDate(selectedDay);
+  $("dayDetail").innerHTML = '<h3>' + WEEKDAYS[selDate.getDay()] + " " + fmtDate(selectedDay) + '</h3>' +
+    (selItems.length ? '<div class="list">'+selItems.map(function(o){return obligationRow(o,false);}).join("")+'</div>'
+                     : '<div class="empty">لا دفعات في هذا اليوم</div>');
+}
+
+/* ---------- render: lists ---------- */
+function renderObligations(){
+  var items = sortedObligations();
+  $("oblList").innerHTML = items.length ? items.map(function(o){return obligationRow(o,false);}).join("")
+    : '<div class="empty">لا التزامات بعد — أضيفي أول بند</div>';
+}
+function renderGoals(){
+  $("goalList").innerHTML = state.goals.length ? state.goals.map(function(g){return goalCard(g,false);}).join("")
+    : '<div class="empty">لا أهداف بعد — أضيفي هدف تحويش</div>';
+}
+function renderTransactions(){
+  var items = state.transactions.slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+  $("txList").innerHTML = items.length ? items.map(function(t){
+    return '<div class="row">'+logoHtml(t.brand)+
+      '<div class="main"><div class="name">'+esc(t.name)+'</div>'+
+      '<div class="sub">'+fmtDate(t.date)+(t.note?' · <span class="tx-note">'+esc(t.note)+'</span>':'')+'</div></div>'+
+      '<div style="text-align:left"><div class="amt num tx-amt '+(t.type==="in"?"plus":"minus")+'">'+(t.type==="in"?"+":"−")+fmt(t.amount,2)+'</div>'+
+      '<div class="row-actions" style="justify-content:flex-end;margin-top:6px">'+
+      '<button class="icon-btn" data-act="edit-tx" data-id="'+t.id+'" aria-label="تعديل">✎</button>'+
+      '<button class="icon-btn" data-act="del-tx" data-id="'+t.id+'" aria-label="حذف">🗑</button></div></div></div>';
+  }).join("") : '<div class="empty">لا عمليات بعد</div>';
+}
+function renderAll(){ renderPeriod(); renderHome(); renderCalendar(); renderObligations(); renderGoals(); renderTransactions(); }
+
+/* ---------- actions ---------- */
+function findObl(id){ return state.obligations.filter(function(o){return o.id===id;})[0]; }
+function togglePaid(id){
+  var o = findObl(id); if(!o) return;
+  if(o.paid){
+    if(o.paidTxId) state.transactions = state.transactions.filter(function(t){return t.id!==o.paidTxId;});
+    o.paid=false; o.paidTxId=null;
+    toast("رجع «"+o.name+"» غير مدفوع");
+  } else {
+    var tx = {id:uid(), name:"سداد "+o.name, amount:+o.amount, type:"out", date:toKey(today), brand:o.brand};
+    state.transactions.push(tx);
+    o.paid=true; o.paidTxId=tx.id;
+    toast("اندفع "+o.name+" — نقص "+fmt(o.amount)+" من المتبقي ✓");
+  }
+  save(); renderAll();
+}
+function renewObl(id){
+  var o=findObl(id); if(!o) return;
+  o.paid=false; o.paidTxId=null;
+  if(o.due){ var d=parseDate(o.due); d.setMonth(d.getMonth()+1); o.due=toKey(d); }
+  save(); renderAll();
+  toast("«"+o.name+"» جاهز للشهر الجاي ↻");
+}
+
+/* ---------- modal forms ---------- */
+var overlay=$("overlay"), sheet=$("sheet");
+function openSheet(html){ sheet.innerHTML=html; overlay.classList.add("open"); }
+function closeSheet(){ overlay.classList.remove("open"); sheet.innerHTML=""; }
+overlay.addEventListener("click", function(e){ if(e.target===overlay) closeSheet(); });
+function brandOptions(sel){
+  return Object.keys(BRANDS).map(function(k){
+    return '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+BRANDS[k].label+'</option>';
+  }).join("");
+}
+function providerOptions(sel){
+  return Object.keys(PROVIDERS).map(function(k){
+    return '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+PROVIDERS[k]+'</option>';
+  }).join("");
+}
+function obligationForm(o){
+  var isNew = !o;
+  o = o || {name:"",amount:"",due:"",brand:"other",provider:"other",monthly:false,note:""};
+  openSheet('<h3>'+(isNew?"إضافة التزام":"تعديل الالتزام")+'</h3>'+
+    '<div class="field"><label>الاسم</label><input id="f-name" value="'+esc(o.name)+'" placeholder="مثال: Noon"></div>'+
+    '<div class="two"><div class="field"><label>المبلغ (ريال)</label><input id="f-amount" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(o.amount)+'"></div>'+
+    '<div class="field"><label>تاريخ الاستحقاق</label><input id="f-due" type="date" value="'+esc(o.due||"")+'"></div></div>'+
+    '<div class="two"><div class="field"><label>الشعار</label><select id="f-brand">'+brandOptions(o.brand)+'</select></div>'+
+    '<div class="field"><label>النوع</label><select id="f-provider">'+providerOptions(o.provider)+'</select></div></div>'+
+    '<div class="field"><label>يتكرر شهريًا؟</label><div class="seg" id="f-monthly">'+
+      '<button type="button" data-v="1" class="'+(o.monthly?"on":"")+'">نعم، شهري</button>'+
+      '<button type="button" data-v="0" class="'+(!o.monthly?"on":"")+'">لا، دفعة واحدة</button></div></div>'+
+    '<div class="field"><label>ملاحظة (اختياري)</label><input id="f-note" value="'+esc(o.note||"")+'" placeholder="مثال: الدفعة 7 من 24"></div>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="f-cancel">إلغاء</button>'+
+    '<button class="btn primary" id="f-save">'+(isNew?"إضافة":"حفظ")+'</button></div>');
+  var monthly = !!o.monthly;
+  sheet.querySelectorAll("#f-monthly button").forEach(function(b){
+    b.onclick=function(){ monthly=b.dataset.v==="1";
+      sheet.querySelectorAll("#f-monthly button").forEach(function(x){x.classList.toggle("on",x===b);}); };
+  });
+  $("f-cancel").onclick=closeSheet;
+  $("f-save").onclick=function(){
+    var name=$("f-name").value.trim(), amount=parseFloat($("f-amount").value);
+    if(!name || !(amount>0)){ toast("اكتبي الاسم والمبلغ أول"); return; }
+    var data={name:name,amount:amount,due:$("f-due").value,brand:$("f-brand").value,
+      provider:$("f-provider").value,monthly:monthly,note:$("f-note").value.trim()};
+    if(isNew){ data.id=uid(); data.paid=false; data.paidTxId=null; state.obligations.push(data); toast("انضاف «"+name+"» ✓"); }
+    else { Object.assign(o,data); toast("انحفظ التعديل ✓"); }
+    save(); closeSheet(); renderAll();
+  };
+}
+function transactionForm(t){
+  var isNew=!t;
+  t=t||{name:"",amount:"",type:"out",date:toKey(today),brand:"other",note:""};
+  openSheet('<h3>'+(isNew?"إضافة عملية":"تعديل العملية")+'</h3>'+
+    '<div class="field"><label>النوع</label><div class="seg" id="f-type">'+
+      '<button type="button" data-v="out" class="'+(t.type==="out"?"on":"")+'">مصروف −</button>'+
+      '<button type="button" data-v="in" class="'+(t.type==="in"?"on":"")+'">دخل +</button></div></div>'+
+    '<div class="field"><label>الاسم</label><input id="f-name" value="'+esc(t.name)+'" placeholder="مثال: قهوة"></div>'+
+    '<div class="two"><div class="field"><label>المبلغ (ريال)</label><input id="f-amount" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(t.amount)+'"></div>'+
+    '<div class="field"><label>التاريخ</label><input id="f-date" type="date" value="'+esc(t.date)+'"></div></div>'+
+    '<div class="field"><label>الشعار</label><select id="f-brand">'+brandOptions(t.brand)+'</select></div>'+
+    '<div class="field"><label>ملاحظة (اختياري)</label><input id="f-note" value="'+esc(t.note||"")+'"></div>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="f-cancel">إلغاء</button>'+
+    '<button class="btn primary" id="f-save">'+(isNew?"إضافة":"حفظ")+'</button></div>');
+  var type=t.type;
+  sheet.querySelectorAll("#f-type button").forEach(function(b){
+    b.onclick=function(){ type=b.dataset.v;
+      sheet.querySelectorAll("#f-type button").forEach(function(x){x.classList.toggle("on",x===b);}); };
+  });
+  $("f-cancel").onclick=closeSheet;
+  $("f-save").onclick=function(){
+    var name=$("f-name").value.trim(), amount=parseFloat($("f-amount").value);
+    if(!name || !(amount>0)){ toast("اكتبي الاسم والمبلغ أول"); return; }
+    var data={name:name,amount:amount,type:type,date:$("f-date").value||toKey(today),
+      brand:$("f-brand").value,note:$("f-note").value.trim()};
+    if(isNew){ data.id=uid(); state.transactions.push(data); toast("انسجلت العملية ✓"); }
+    else { Object.assign(t,data); toast("انحفظ التعديل ✓"); }
+    save(); closeSheet(); renderAll();
+  };
+}
+function goalForm(g){
+  var isNew=!g;
+  g=g||{name:"",saved:"",target:"",brand:"car"};
+  openSheet('<h3>'+(isNew?"هدف تحويش جديد":"تعديل الهدف")+'</h3>'+
+    '<div class="field"><label>اسم الهدف</label><input id="f-name" value="'+esc(g.name)+'" placeholder="مثال: لكزس — الدفعة الأولى"></div>'+
+    '<div class="two"><div class="field"><label>المبلغ المستهدف</label><input id="f-target" type="number" inputmode="decimal" step="1" min="0" value="'+esc(g.target)+'"></div>'+
+    '<div class="field"><label>المحوَّش حتى الآن</label><input id="f-saved" type="number" inputmode="decimal" step="1" min="0" value="'+esc(g.saved)+'"></div></div>'+
+    '<div class="field"><label>الشعار</label><select id="f-brand">'+brandOptions(g.brand)+'</select></div>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="f-cancel">إلغاء</button>'+
+    '<button class="btn primary" id="f-save">'+(isNew?"إضافة":"حفظ")+'</button></div>');
+  $("f-cancel").onclick=closeSheet;
+  $("f-save").onclick=function(){
+    var name=$("f-name").value.trim(), target=parseFloat($("f-target").value), saved=parseFloat($("f-saved").value)||0;
+    if(!name || !(target>0)){ toast("اكتبي الاسم والمبلغ المستهدف"); return; }
+    var data={name:name,target:target,saved:saved,brand:$("f-brand").value};
+    if(isNew){ data.id=uid(); state.goals.push(data); toast("انضاف الهدف 🎯"); }
+    else { Object.assign(g,data); toast("انحفظ التعديل ✓"); }
+    save(); closeSheet(); renderAll();
+  };
+}
+function contributeForm(g){
+  openSheet('<h3>تحويش لهدف «'+esc(g.name)+'»</h3>'+
+    '<p style="color:var(--mut);margin:0 0 14px;font-size:14px">المحوَّش الآن <b class="num">'+fmt(g.saved)+'</b> من <b class="num">'+fmt(g.target)+'</b> ريال — منفصل عن رصيد الحساب.</p>'+
+    '<div class="field"><label>كم تضيفين؟ (ريال)</label><input id="f-amount" type="number" inputmode="decimal" step="1" min="0" placeholder="1000"></div>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="f-cancel">إلغاء</button>'+
+    '<button class="btn primary" id="f-save">إضافة التحويش</button></div>');
+  $("f-cancel").onclick=closeSheet;
+  $("f-save").onclick=function(){
+    var amt=parseFloat($("f-amount").value);
+    if(!(amt>0)){ toast("اكتبي مبلغ التحويش"); return; }
+    g.saved=+g.saved+amt; save(); closeSheet(); renderAll();
+    toast("زاد تحويشك "+fmt(amt)+" ريال 🎉");
+  };
+}
+function confirmSheet(title, body, actionLabel, fn){
+  openSheet('<h3>'+esc(title)+'</h3><p style="color:var(--mut);line-height:1.8;margin:0">'+esc(body)+'</p>'+
+    '<div class="sheet-btns"><button class="btn ghost" id="f-cancel">تراجع</button>'+
+    '<button class="btn danger" id="f-ok">'+esc(actionLabel)+'</button></div>');
+  $("f-cancel").onclick=closeSheet;
+  $("f-ok").onclick=function(){ closeSheet(); fn(); };
+}
+
+/* ---------- global clicks ---------- */
+document.addEventListener("click", function(e){
+  var nav=e.target.closest(".nav-item");
+  if(nav){
+    document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n===nav);});
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+nav.dataset.view);});
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  var goto=e.target.closest("[data-goto]");
+  if(goto){
+    document.querySelector('.nav-item[data-view="'+goto.dataset.goto+'"]').click();
+    return;
+  }
+  var day=e.target.closest("[data-day]");
+  if(day){ selectedDay=day.dataset.day; renderCalendar(); return; }
+  var btn=e.target.closest("[data-act]");
+  if(!btn) return;
+  var id=btn.dataset.id, act=btn.dataset.act;
+  if(act==="pay") togglePaid(id);
+  else if(act==="renew") renewObl(id);
+  else if(act==="edit-obl") obligationForm(findObl(id));
+  else if(act==="del-obl"){
+    var o=findObl(id);
+    confirmSheet("حذف الالتزام","بينحذف «"+o.name+"» نهائيًا من قائمتك.","حذف",function(){
+      state.obligations=state.obligations.filter(function(x){return x.id!==id;});
+      save(); renderAll(); toast("انحذف الالتزام");
+    });
+  }
+  else if(act==="edit-tx") transactionForm(state.transactions.filter(function(t){return t.id===id;})[0]);
+  else if(act==="del-tx"){
+    var t=state.transactions.filter(function(x){return x.id===id;})[0];
+    confirmSheet("حذف العملية","بينحذف «"+t.name+"» وبيتعدل المتبقي على طول.","حذف",function(){
+      state.transactions=state.transactions.filter(function(x){return x.id!==id;});
+      state.obligations.forEach(function(o){ if(o.paidTxId===id){o.paid=false;o.paidTxId=null;} });
+      save(); renderAll(); toast("انحذفت العملية");
+    });
+  }
+  else if(act==="contribute") contributeForm(state.goals.filter(function(g){return g.id===id;})[0]);
+  else if(act==="edit-goal") goalForm(state.goals.filter(function(g){return g.id===id;})[0]);
+  else if(act==="del-goal"){
+    var g=state.goals.filter(function(x){return x.id===id;})[0];
+    confirmSheet("حذف الهدف","بينحذف هدف «"+g.name+"» ومبلغ تحويشه من القائمة.","حذف",function(){
+      state.goals=state.goals.filter(function(x){return x.id!==id;});
+      save(); renderAll(); toast("انحذف الهدف");
+    });
+  }
+});
+$("addOblBtn").onclick=function(){ obligationForm(null); };
+$("addTxBtn").onclick=function(){ transactionForm(null); };
+$("addGoalBtn").onclick=function(){ goalForm(null); };
+$("calPrev").onclick=function(){ calOffset--; renderCalendar(); };
+$("calNext").onclick=function(){ calOffset++; renderCalendar(); };
+$("calToday").onclick=function(){ calOffset=0; selectedDay=toKey(today); renderCalendar(); };
+$("resetBtn").onclick=function(){
+  confirmSheet("إعادة البيانات للبداية","بترجع كل الأرقام لوضعها الأول (متبقي 4,672.35) وتنمسح تعديلاتك على هذا الجهاز.","إعادة",function(){
+    state=seed(); save(); renderAll(); toast("رجعت البيانات للبداية");
+  });
+};
+
+/* ---------- export / import ---------- */
+function download(name, blob){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+}
+$("exportAppBtn").onclick=function(){
+  var seedScript='<script>window.__SEED__='+JSON.stringify(state).replace(/</g,"\\u003c")+';<\/script>';
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  html=html.replace('<script id="appScript">', seedScript+'<script id="appScript">');
+  download("ميزانيتي.html", new Blob([html],{type:"text/html;charset=utf-8"}));
+  toast("نزّلت نسخة التطبيق — افتحيها وأضيفيها لشاشتك 📱");
+};
+$("exportJsonBtn").onclick=function(){
+  download("ميزانيتي-نسخة-احتياطية.json", new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  toast("نزّلت النسخة الاحتياطية ✓");
+};
+$("importJsonBtn").onclick=function(){ $("importFile").click(); };
+$("importFile").addEventListener("change", function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      if(!data.obligations||!data.transactions||!data.goals) throw new Error("bad");
+      state=data; save(); renderAll(); toast("استوردت النسخة بنجاح ✓");
+    }catch(err){ toast("الملف مو نسخة صالحة من ميزانيتي"); }
+  };
+  r.readAsText(f);
+  e.target.value="";
+});
+
+save();
+renderAll();
+setInterval(renderPeriod, 60000);
+})();
+</script>
+</body>
+</html>
